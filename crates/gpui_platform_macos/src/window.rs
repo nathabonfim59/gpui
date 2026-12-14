@@ -3048,7 +3048,7 @@ extern "C" fn handle_key_event(
                 && !key_down_event.keystroke.modifiers.platform
                 && unsafe { is_ime_input_source_active() }
                 && with_input_handler(this, |input_handler| {
-                    input_handler.query_prefers_ime_for_printable_keys()
+                    input_handler.query_prefers_ime_for_printable_keys(&key_down_event.keystroke)
                 })
                 .unwrap_or(false);
 

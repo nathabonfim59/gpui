@@ -51,7 +51,10 @@ use std::{borrow::Cow, char, convert::TryFrom, ptr::NonNull, sync::Arc};
 #[cfg(target_os = "macos")]
 use {
     gpui::{Hsla, Rgba},
-    std::sync::OnceLock,
+    std::sync::{
+        OnceLock,
+        atomic::{AtomicBool, Ordering},
+    },
 };
 
 use crate::open_type::apply_features_and_fallbacks;
@@ -242,7 +245,7 @@ impl PlatformTextSystem for AppleTextSystem {
         // When font smoothing is enabled, CoreGraphics thickens glyph strokes by an amount that
         // depends on the foreground color's luminance. We replicate the logic used by CoreGraphics
         // to select between the different levels of dilation.
-        if !font_smoothing_allowed_by_user() {
+        if !GLYPH_DILATION.load(Ordering::Relaxed) || !font_smoothing_allowed_by_user() {
             return 0;
         }
         let rgba: Rgba = color.into();
@@ -250,6 +253,25 @@ impl PlatformTextSystem for AppleTextSystem {
         let level = ((4.0 * luminance) + 0.5).floor() as i32;
         level.clamp(0, 4) as u8
     }
+}
+
+#[cfg(target_os = "macos")]
+static GLYPH_DILATION: AtomicBool = AtomicBool::new(true);
+
+/// Lets the application turn glyph dilation off for its own text, on top of
+/// what `AppleFontSmoothing` says.
+///
+/// Disabling dilation through `AppleFontSmoothing` means writing that
+/// preference somewhere this process reads it, and AppKit reads it too: menus,
+/// alerts and every other natively drawn string lose their smoothing along with
+/// gpui's glyphs. This switch reaches gpui's rasterizer alone. It never turns
+/// dilation on where the preference has it off.
+///
+/// Glyphs are cached per dilation level, so a change shows on the next frame
+/// that paints the text.
+#[cfg(target_os = "macos")]
+pub fn set_glyph_dilation(enabled: bool) {
+    GLYPH_DILATION.store(enabled, Ordering::Relaxed);
 }
 
 #[cfg(target_os = "macos")]

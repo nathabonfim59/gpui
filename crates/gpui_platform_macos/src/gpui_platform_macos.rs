@@ -43,6 +43,8 @@ pub(crate) use keyboard::*;
 pub(crate) use platform::*;
 pub(crate) use window::*;
 
+#[cfg(feature = "font-kit")]
+pub use gpui_platform_apple::set_glyph_dilation;
 pub use platform::MacPlatform;
 
 trait BoolExt {

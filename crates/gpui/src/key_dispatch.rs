@@ -793,7 +793,12 @@ mod tests {
 
         fn unmark_text(&mut self, _: &mut Window, _: &mut App) {}
 
-        fn prefers_ime_for_printable_keys(&mut self, _: &mut Window, _: &mut App) -> bool {
+        fn prefers_ime_for_printable_keys(
+            &mut self,
+            _: &Keystroke,
+            _: &mut Window,
+            _: &mut App,
+        ) -> bool {
             true
         }
 
@@ -915,7 +920,7 @@ mod tests {
     fn query_prefers_ime_for_printable_keys(cx: &mut VisualTestContext) -> Option<bool> {
         let mut platform_window = cx.test_window(cx.window_handle());
         let mut input_handler = platform_window.take_input_handler()?;
-        let prefers_ime = input_handler.query_prefers_ime_for_printable_keys();
+        let prefers_ime = input_handler.query_prefers_ime_for_printable_keys(&Keystroke::default());
         platform_window.set_input_handler(input_handler);
         Some(prefers_ime)
     }
@@ -2173,9 +2178,9 @@ mod tests {
                 assert!(!window.has_pending_keystrokes());
                 assert!(window.pending_input_is_none());
             });
-            let prefers_ime = input_handler
-                .as_mut()
-                .map(|input_handler| input_handler.query_prefers_ime_for_printable_keys());
+            let prefers_ime = input_handler.as_mut().map(|input_handler| {
+                input_handler.query_prefers_ime_for_printable_keys(&Keystroke::default())
+            });
             if let Some(input_handler) = input_handler {
                 platform_window.set_input_handler(input_handler);
             }

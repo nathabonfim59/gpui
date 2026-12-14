@@ -3,6 +3,11 @@
 
 pub use gpui::Platform;
 
+/// Turns glyph dilation (macOS font smoothing's stroke thickening) on or off
+/// for gpui's own text, without touching `AppleFontSmoothing`.
+#[cfg(all(target_os = "macos", feature = "font-kit"))]
+pub use gpui_platform_macos::set_glyph_dilation;
+
 #[cfg(target_family = "wasm")]
 pub use gpui_platform_web::WebBackendPreference;
 
